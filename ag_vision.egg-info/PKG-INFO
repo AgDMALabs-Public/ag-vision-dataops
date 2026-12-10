@@ -43,6 +43,8 @@ Requires-Dist: dotenv>=0.9.9
 Requires-Dist: pymediainfo>=7.0.1
 Requires-Dist: imageio-ffmpeg>=0.6.0
 Requires-Dist: librosa>=0.11.0
+Provides-Extra: dev
+Requires-Dist: pyspark<4,>=3.5; extra == "dev"
 Dynamic: license-file
 
 # ag_vision
