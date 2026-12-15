@@ -42,6 +42,7 @@ ag_vision/pipelines/annotation_processing.py
 ag_vision/pipelines/audio_processing.py
 ag_vision/pipelines/drone_processing.py
 ag_vision/pipelines/image_processing.py
+ag_vision/pipelines/video_processing.py
 ag_vision/rover/__init__.py
 ag_vision/rover/image.py
 ag_vision/rover/ingest.py
