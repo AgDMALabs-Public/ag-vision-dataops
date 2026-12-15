@@ -1,7 +1,14 @@
-import logging
-import pandas as pd
-from open_aglabs.core.constants import CROP_LIST, YEAR_LIST, COUNTRY_CODES, TIME_OF_YEAR_LIST, ANNOTATION_TYPE_LIST
 import os
+import html
+import pandas as pd
+import logging
+
+from IPython.display import HTML, display
+from pyspark.sql import SparkSession
+from urllib.parse import quote
+from open_aglabs.core.constants import CROP_LIST, YEAR_LIST, COUNTRY_CODES, TIME_OF_YEAR_LIST, ANNOTATION_TYPE_LIST
+
+
 
 logger = logging.getLogger(__name__)  # Use __name__ to get the module's name
 
@@ -405,14 +412,28 @@ def scouting_note_path(location_path: str, task: str, protocol: str, date: str, 
 
 
 # ---------------------------------------------------Survey Data-------------------------------------------------------#
-def survey_path(location_path: str, task: str, protocol: str, date: str, survey_obj_name: str) -> str:
+def survey_path(location_path: str, task: str, protocol: str, date: str, survey_id: str, f_name: str) -> str:
+    """
+    Creates a survey path string.
+
+    Args:
+        location_path: The location path.
+        task: The task.
+        protocol: The protocol.
+        date: The date.
+        survey_id: The survey ID.
+        f_name: The file name.
+
+    Returns:
+        The survey path string.
+    """
     task = task.lower()
     protocol = protocol.lower()
-    survey_obj_name = survey_obj_name.lower()
+    survey_id = survey_id.lower()
 
     date = _format_date_string(date)
 
-    return f"{location_path}/{task}/survey/{protocol}/{date}/{survey_obj_name}"
+    return f"{location_path}/{task}/survey/{protocol}/{date}/{survey_id}/{f_name}"
 
 
 # ---------------------------------------------------Drones------------------------------------------------------------#
@@ -812,3 +833,43 @@ def rover_pipeline_outputs_dir(mission_dir: str, scan_date) -> str:
     """
     scan_date = _format_date_string(scan_date)
     return f"{mission_dir}/{scan_date}/outputs"
+
+
+# ----------------------------------------------------------Databricks URL------------------------------------------------------#
+def show_volume_folder_link(path: str, 
+                            url_name: str = "Open folder", 
+                            prefix: str = "",
+                            final_index: bool = False, 
+                            host: str | None = None) -> None:
+    """
+    Display a clickable link that opens a folder inside a Unity Catalog Volume in Catalog Explorer.
+
+    `path` is a Volume path such as /Volumes/<catalog>/<schema>/<volume>/<folders...>.
+    `url_name` is the text shown for the link.
+    `final_index` whether to consider the last folder part or an earlier suboflder.
+    """
+    if not path.startswith("/Volumes/"):
+        raise ValueError(f"Expected a path starting with /Volumes/, got: {path}")
+
+    if host is None:
+        host = SparkSession.getActiveSession().conf.get("spark.databricks.workspaceUrl")
+
+    parts = path.split("/")
+    catalog, schema, volume = parts[2:5]
+    workspace_id = catalog.split("_")[-1]
+
+    folder = "/".join(parts[1:-2])
+    if final_index:
+        folder = "/".join(parts[1:])
+
+    link = (
+        f"https://{host}/explore/data/volumes/{catalog}/{schema}/{volume}"
+        f"?o={workspace_id}&volumePath={quote('/' + folder + '/', safe='')}"
+    )
+
+    display(HTML(
+        '<style>body { margin: 0; padding: 0; }</style>'
+        f'<span style="font-family: monospace; font-size: 13px;">'
+        f'{html.escape(prefix)}<a href="{link}" target="_blank">{html.escape(url_name)}</a>'
+        f'</span>'
+    ))
