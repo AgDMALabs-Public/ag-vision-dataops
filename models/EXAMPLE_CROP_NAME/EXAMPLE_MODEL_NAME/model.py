@@ -1,8 +1,9 @@
 # there should be one function in here that is called to run the model.
 import numpy as np
+from schema import InfernceOutput, ResultsOutput
 
 RF_MODEL_ID = "PUT THE MODEL ID HERE"
-WORKSPACE_NAME = "cgiar-workspace"T
+WORKSPACE_NAME = "cgiar-workspace"
 PROJECT_NAME = "PUT PROJECT NAME HERE"
 MODEL_VERSION = "PUT MODEL VERSION HERE"
 MODEL_NAME = f"{PROJECT_NAME}__v{MODEL_VERSION}"
@@ -27,7 +28,7 @@ def preprocessing(img: np.array) -> np.array:
     return img
 
 
-def results_generation(inference_results: dict) -> dict:
+def results_generation(inference_results: dict) -> ResultsOutput:
     """
     The steps that are needed to go from inference_results to usable trait
 
@@ -37,10 +38,17 @@ def results_generation(inference_results: dict) -> dict:
     Returns:
 
     """
-    pass
+    return {
+        'plant_count': 10,
+        'average_plant_size': 1500,
+        'std_plant_size': 20,
+        'weed_count': 200,
+        'weed_pixels': 2000,
+        'crop_pixels': 10000,
+    }
 
 
-def model_inference(img: np.array) -> dict:
+def model_inference(img: np.array) -> InfernceOutput:
     """
     The code to run the model inference.
     Args:
