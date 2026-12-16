@@ -290,7 +290,7 @@ def register_roboflow_model(
 
     version = info.registered_model_version
 
-    # Record the original Roboflow model identifier.
+    # Record the original Roboflow model's identifier and url.
     client.set_model_version_tag(
         reg_full_model_name,
         version,
@@ -298,19 +298,12 @@ def register_roboflow_model(
         roboflow_model_id,
     )
 
-    # Set registered-model metadata.
-    organ, crop, task = reg_model_name.split("__")
-
-    for k, v in {
-        "organ": organ,
-        "crop_type": crop,
-        "task": task,
-        "architecture": model.model_variant,
-        "source": "roboflow",
-    }.items():
-        client.set_registered_model_tag(
-            reg_full_model_name, k, v
-        )
+    client.set_model_version_tag(
+        reg_full_model_name,
+        version,
+        "model_url",
+        parameters["model_url"],
+    )
 
     # Load this specific version before assigning the champion alias.
     loaded = mlflow.pyfunc.load_model(
